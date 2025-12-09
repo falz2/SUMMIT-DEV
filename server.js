@@ -2,6 +2,109 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const axios = require("axios");
+const Stripe = require("stripe");
+const stripe = Stripe("YOUR_STRIPE_SECRET_KEY");
+app.post("/pay", async (req, res) => {
+    const { service, method, phone } = req.body;
+
+    // Price list
+    const prices = {
+        ecommerce: 1200000,
+        website: 600000,
+        maintenance: 40000
+    };
+
+    const amount = prices[service];
+
+    if (!amount) return res.send("Invalid service selected.");
+
+    if (method === "mtn") {
+        return payMTN(phone, amount, res);
+    } 
+    else if (method === "airtel") {
+        return payAirtel(phone, amount, res);
+    } 
+    else if (method === "card") {
+        return payStripe(amount, res);
+    }
+
+    res.send("Invalid payment method.");
+});
+async function payMTN(phone, amount, res) {
+    try {
+        const response = await axios.post("https://sandbox.momodeveloper.mtn.com/collection/v1_0/requesttopay", {
+            amount: amount.toString(),
+            currency: "UGX",
+            externalId: "123456",
+            payer: {
+                partyIdType: "MSISDN",
+                partyId: phone
+            },
+            payerMessage: "Summit Web Solutions",
+            payeeNote: "Service Payment"
+        }, {
+            headers: {
+                "X-Reference-Id": "123456789",
+                "Ocp-Apim-Subscription-Key": "YOUR_MTN_API_KEY",
+                "Content-Type": "application/json"
+            }
+        });
+
+        res.send("<h2>MTN Payment Request Sent</h2><p>Please approve the payment on your phone.</p>");
+    } catch (err) {
+        console.error(err);
+        res.send("MTN Payment Failed.");
+    }
+}
+async function payAirtel(phone, amount, res) {
+    try {
+        const response = await axios.post("https://openapi.airtel.africa/merchant/v1/payments", {
+            phoneNumber: phone,
+            amount: amount,
+            currency: "UGX",
+            reference: "SummitWeb"
+        }, {
+            headers: {
+                "X-API-Key": "YOUR_AIRTEL_API_KEY",
+                "Content-Type": "application/json"
+            }
+        });
+
+        res.send("<h2>Airtel Payment Sent</h2><p>Approve the payment on your Airtel line.</p>");
+    } catch (err) {
+        console.error(err);
+        res.send("Airtel Payment Failed.");
+    }
+}
+async function payStripe(amount, res) {
+    try {
+        const session = await stripe.checkout.sessions.create({
+            payment_method_types: ["card"],
+            line_items: [
+                {
+                    price_data: {
+                        currency: "ugx",
+                        product_data: { name: "Summit Web Solutions Service" },
+                        unit_amount: amount * 100
+                    },
+                    quantity: 1
+                }
+            ],
+            mode: "payment",
+            success_url: "http://localhost:3000?payment=success",
+            cancel_url: "http://localhost:3000?payment=cancel"
+        });
+
+        res.redirect(session.url);
+    } catch (err) {
+        console.error(err);
+        res.send("Stripe Payment Failed.");
+    }
+}
+process.env.MTN_API_KEY
+process.env.AIRTEL_API_KEY
+
 
 const app = express();
 const port = 3003;
@@ -91,4 +194,5 @@ app.post('/subscribe', (req, res) => {
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
+
 });
