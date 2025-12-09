@@ -1,7 +1,13 @@
-const express = require('express');
-const bodyParser = require('body-parser');
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
+const express = require("express");
+const bodyParser = require("body-parser");
+const sqlite3 = require("sqlite3").verbose();
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3001
+;
+
+
 const axios = require("axios");
 const Stripe = require("stripe");
 const stripe = Stripe("YOUR_STRIPE_SECRET_KEY");
@@ -106,93 +112,80 @@ process.env.MTN_API_KEY
 process.env.AIRTEL_API_KEY
 
 
-const app = express();
-const port = 3003;
 
-// Add CORS middleware
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
-
-// Middleware to parse form data
+// Middleware
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
+app.use(express.static(__dirname)); // Serve index.html
 
-// Serve static files
-app.use(express.static('public'));
+// Database
+const db = new sqlite3.Database("./subscriptions.db");
 
-// Initialize SQLite database
-const db = new sqlite3.Database('./subscriptions.db', (err) => {
-  if (err) {
-    console.error('Error opening database:', err.message);
-  } else {
-    console.log('Connected to the SQLite database.');
-    db.run(`
-      CREATE TABLE IF NOT EXISTS subscriptions (
+// Create table if not exists
+db.run(`
+    CREATE TABLE IF NOT EXISTS subscriptions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         email TEXT NOT NULL,
         service TEXT NOT NULL,
         message TEXT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `, (err) => {
-      if (err) {
-        console.error('Error creating table:', err.message);
-      } else {
-        console.log('Table ready.');
-      }
+        date TEXT NOT NULL
+    )
+`);
+
+
+// Handle subscription POST requests
+app.post("/subscribe", (req, res) => {
+    const { name, email, service, message } = req.body;
+    const date = new Date().toISOString();
+
+    const stmt = db.prepare(
+        "INSERT INTO subscriptions (name, email, service, message, date) VALUES (?, ?, ?, ?, ?)"
+    );
+
+    stmt.run([name, email, service, message, date], function (err) {
+        if (err) {
+            console.error(err);
+            return res.status(500).send("Database error");
+        }
+        res.send(`
+            <h2>Subscription Successful</h2>
+            <p>Thank you, ${name}! We will contact you shortly.</p>
+            <a href="/">Back to Home</a>
+        `);
     });
-  }
+
+    stmt.finalize();
 });
 
-// Route to serve the main page
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+// View all subscribers (admin)
+app.get("/admin/subscribers", (req, res) => {
+    db.all("SELECT * FROM subscriptions ORDER BY id DESC", [], (err, rows) => {
+        if (err) {
+            return res.status(500).send("Error retrieving subscribers");
+        }
 
-// Route to handle subscription form submission
-app.post('/subscribe', (req, res) => {
-  console.log('Form submission received:', req.body);
-  
-  const { name, email, service, message } = req.body;
+        let html = "<h2>Subscriber List</h2><table border='1' cellpadding='10'>";
+        html += "<tr><th>ID</th><th>Name</th><th>Email</th><th>Service</th><th>Message</th><th>Date</th></tr>";
 
-  if (!name || !email || !service) {
-    console.log('Missing fields:', { name, email, service });
-    return res.status(400).json({ 
-      error: 'Missing required fields.',
-      received: req.body 
+        rows.forEach((row) => {
+            html += `<tr>
+                <td>${row.id}</td>
+                <td>${row.name}</td>
+                <td>${row.email}</td>
+                <td>${row.service}</td>
+                <td>${row.message}</td>
+                <td>${row.date}</td>
+            </tr>`;
+        });
+
+        html += "</table>";
+        res.send(html);
     });
-  }
-
-  // Insert into database
-  db.run(`
-    INSERT INTO subscriptions (name, email, service, message)
-    VALUES (?, ?, ?, ?)
-  `, [name, email, service, message || ''], (err) => {
-    if (err) {
-      console.error('Database error:', err.message);
-      return res.status(500).json({ 
-        error: 'Server error.',
-        details: err.message 
-      });
-    }
-    console.log('Insert successful');
-    res.send(`
-      <html>
-        <body>
-          <h2>Thank you for subscribing!</h2>
-          <p>We will contact you soon at ${email}.</p>
-          <a href="/">Go back</a>
-        </body>
-      </html>
-    `);
-  });
 });
 
-// Start the server
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
+
