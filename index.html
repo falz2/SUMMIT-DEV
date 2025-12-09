@@ -1,0 +1,215 @@
+<!-- index.html - Updated frontend with form submitting to backend -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summit Web Solutions</title>
+    <style>
+        /* styles.css content inline for simplicity */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+        }
+        nav {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        section {
+            padding: 40px 20px;
+            text-align: center;
+        }
+        #services {
+            background-color: white;
+        }
+        #services ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        #services li {
+            margin: 20px 0;
+            font-size: 18px;
+        }
+        #team {
+            background-color: #e9ecef;
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .team-member {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .team-member img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+        #subscribe {
+            background-color: white;
+        }
+        form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        input, select, button {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Summit Web Solutions</h1>
+        <p>Your Partner in Building Exceptional Web Experiences</p>
+    </header>
+    
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#team">Our Team</a>
+        <a href="#subscribe">Subscribe</a>
+    </nav>
+    
+    <section id="home">
+        <h2>Welcome to Summit Web Solutions</h2>
+        <p>We specialize in creating custom web solutions tailored to your business needs. Whether you need an e-commerce platform or a professional website, our team is here to help.</p>
+    </section>
+    
+    <section id="services">
+        <h2>Our Services</h2>
+        <ul>
+            <li>E-commerce Platform Development</li>
+            <li>Custom Website Design and Development</li>
+            <li>Web Application Development</li>
+            <li>SEO Optimization</li>
+            <li>Maintenance and Support</li>
+        </ul>
+    </section>
+    
+    <section id="team">
+        <h2>Meet Our Team</h2>
+        <p>We have a dedicated team of 9 skilled developers ready to bring your ideas to life.</p>
+        <div class="team-grid">
+            <div class="team-member">
+                <img src="" alt="Developer 1">
+                <h3>KASOZI STEVEN</h3>
+                <p>Senior Full-Stack Developer with 10+ years experience in web technologies.</p>
+            </div>
+            <div class="team-member">
+                <img src="1.jpg" alt="Developer 2">
+                <h3>SSEKANDI FAIZAL</h3>
+                <p>Frontend Specialist focusing on UI/UX design and React.js.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 3">
+                <h3>NAMPEERA RUTH</h3>
+                <p>Backend Expert in Node.js and database management.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 4">
+                <h3>KRISTIANA KIRABO </h3>
+                <p>E-commerce Developer with expertise in Shopify and WooCommerce.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 5">
+                <h3>LUMU STEPHEN</h3>
+                <p>DevOps Engineer handling deployments and CI/CD pipelines.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 6">
+                <h3>NAMUWONGE JOSELYN</h3>
+                <p>Mobile-Responsive Design Specialist using Bootstrap and CSS.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 7">
+                <h3>KIZITO DAVID</h3>
+                <p>API Integration Expert with experience in REST and GraphQL.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 8">
+                <h3>NAMUYOMBA SHEILAH</h3>
+                <p>Security Analyst ensuring secure web applications.</p>
+            </div>
+            <div class="team-member">
+                <img src="" alt="Developer 9">
+                <h3>Robert Taylor</h3>
+                <p>Performance Optimizer focusing on speed and scalability.</p>
+            </div>
+        </div>
+    </section>
+    
+    <section id="subscribe">
+        <h2>Subscribe to Our Services</h2>
+        <p>Fill out the form below to get started with your subscription.</p>
+        <form action="/subscribe" method="POST">
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Your Email" required>
+            <select name="service" required>
+                <option value="">Select Service</option>
+                <option value="ecommerce">E-commerce Platform</option>
+                <option value="website">Custom Website</option>
+                <option value="other">Other</option>
+            </select>
+            <input type="text" name="message" placeholder="Additional Details">
+            <button type="submit">Subscribe</button>
+        </form>
+    </section>
+    
+    <footer>
+        <p>&copy; 2025 Summit Web Solutions. All rights reserved.</p>
+    </footer>
+</body>
+</html>
