@@ -207,9 +207,37 @@
             <button type="submit">Subscribe</button>
         </form>
     </section>
-    
+     <section id="payments">
+    <h2>Make a Payment</h2>
+
+    <p>Select your service and payment method:</p>
+
+    <form id="paymentForm" action="/pay" method="POST">
+        <select name="service" required>
+            <option value="">Choose Service</option>
+            <option value="ecommerce">E-Commerce Website (UGX 1,200,000)</option>
+            <option value="website">Professional Website (UGX 600,000)</option>
+            <option value="maintenance">Monthly Maintenance (UGX 40,000)</option>
+        </select>
+
+        <select name="method" required>
+            <option value="">Choose Payment Method</option>
+            <option value="mtn">MTN Mobile Money</option>
+            <option value="airtel">Airtel Money</option>
+            <option value="card">Credit/Debit Card (Stripe)</option>
+        </select>
+
+        <input type="text" name="phone" placeholder="Phone Number (for Mobile Money)">
+
+        <button type="submit">Pay Now</button>
+    </form>
+
+    <div id="stripeCard" style="margin-top:20px;"></div>
+</section>
+
     <footer>
         <p>&copy; 2025 Summit Web Solutions. All rights reserved.</p>
     </footer>
 </body>
+
 </html>
